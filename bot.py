@@ -5,7 +5,7 @@ import logging
 from telethon import TelegramClient, events, functions, types
 
 API_ID = 37770281
-API_HASH = "ВСТАВЬ_СЮДА_СВОЙ_API_HASH"
+API_HASH = "8d69af8b3f208ccfd81da39f7c1e267b"
 HELPER_BOT_TOKEN = "9023616741:AAF0s5LbMEDw7xoj2lgNHKngyhgIBlhS5x0"
 
 logging.basicConfig(level=logging.INFO)
