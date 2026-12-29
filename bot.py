@@ -5,14 +5,15 @@ import logging
 from telethon import TelegramClient, events, functions, types
 
 API_ID = 37770281
-API_HASH = "8d69af8b3f208ccfd81da39f7c1e267b"
+API_HASH = "ВСТАВЬ_СЮДА_СВОЙ_API_HASH"
 HELPER_BOT_TOKEN = "9023616741:AAF0s5LbMEDw7xoj2lgNHKngyhgIBlhS5x0"
 
 logging.basicConfig(level=logging.INFO)
-client = TelegramClient("userbot_session", API_ID, API_HASH)
-helper = TelegramClient("helper_session", API_ID, API_HASH)
+os.makedirs("/app/data", exist_ok=True)
+client = TelegramClient("/app/data/userbot_session", API_ID, API_HASH)
+helper = TelegramClient("/app/data/helper_session", API_ID, API_HASH)
 
-MUTED_FILE = "muted.json"
+MUTED_FILE = "/app/data/muted.json"
 muted_chats = {}
 if os.path.exists(MUTED_FILE):
     try:
