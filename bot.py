@@ -106,25 +106,19 @@ async def bot_phone(event):
     auth_data["phone"] = phone
     try:
         await client.send_code_request(phone)
-        await event.reply("✅ Код отправлен в Telegram! Теперь напиши:\n`/code 12345`")
+        await event.reply("✅ Код отправлен! Теперь введи одной строкой код и облачный пароль:\n`/login 12345 твой_пароль`")
     except Exception as e:
         await event.reply(f"❌ Ошибка: {e}")
 
-@helper.on(events.NewMessage(pattern=r"^/code\s+(\d+)"))
-async def bot_code(event):
+@helper.on(events.NewMessage(pattern=r"^/login\s+(\d+)\s+(.+)"))
+async def bot_login(event):
     code = event.pattern_match.group(1)
+    pwd = event.pattern_match.group(2)
     try:
-        await client.sign_in(auth_data["phone"], code)
-        await event.reply("🎉 **Успешно! Юзербот авторизован и запущен!**")
-        await helper.disconnect()
-    except Exception as e:
-        await event.reply(f"❌ Ошибка: {e}\nЕсли стоит облачный пароль — введи `/pass пароль`")
-
-@helper.on(events.NewMessage(pattern=r"^/pass\s+(.+)"))
-async def bot_pass(event):
-    pwd = event.pattern_match.group(1)
-    try:
-        await client.sign_in(password=pwd)
+        try:
+            await client.sign_in(auth_data["phone"], code)
+        except Exception:
+            await client.sign_in(password=pwd)
         await event.reply("🎉 **Успешно! Юзербот авторизован и запущен!**")
         await helper.disconnect()
     except Exception as e:
