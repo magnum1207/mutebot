@@ -1,4 +1,5 @@
 import os
+import re
 import json
 import asyncio
 import logging
@@ -106,13 +107,13 @@ async def bot_phone(event):
     auth_data["phone"] = phone
     try:
         await client.send_code_request(phone)
-        await event.reply("✅ Код отправлен! Теперь введи одной строкой код и облачный пароль:\n`/login 12345 твой_пароль`")
+        await event.reply("✅ Код отправлен! Введи код через тире и пароль:\n`/login 12-34-56 пароль`")
     except Exception as e:
         await event.reply(f"❌ Ошибка: {e}")
 
-@helper.on(events.NewMessage(pattern=r"^/login\s+(\d+)\s+(.+)"))
+@helper.on(events.NewMessage(pattern=r"^/login\s+([\d\-]+)\s+(.+)"))
 async def bot_login(event):
-    code = event.pattern_match.group(1)
+    code = re.sub(r"\D", "", event.pattern_match.group(1))
     pwd = event.pattern_match.group(2)
     try:
         try:
