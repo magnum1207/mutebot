@@ -3,7 +3,7 @@ from collections import deque
 from telethon import TelegramClient, events, functions, types
 
 API_ID = 37770281
-API_HASH = "8d69af8b3f208ccfd81da39f7c1e267b"
+API_HASH = "ВСТАВЬ_СЮДА_СВОЙ_API_HASH"
 HELPER_BOT_TOKEN = "9023616741:AAF0s5LbMEDw7xoj2lgNHKngyhgIBlhS5x0"
 
 logging.basicConfig(level=logging.INFO)
@@ -54,15 +54,16 @@ async def scan_web(username: str) -> list:
     found = []
     async with aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=6)) as s:
         async def check_vk():
+            vk_url = f"https://vk.com{u}"
             try:
-                async with s.get(f"https://vk.com{u}", headers=headers) as r:
+                async with s.get(vk_url, headers=headers) as r:
                     if r.status == 200:
                         t = await r.text(errors="ignore")
                         if not any(x in t.lower() for x in ["404 not found", "страница удалена", "страница не найдена"]):
                             m = re.search(r"<title>(.*?)</title>", t, re.I | re.S)
                             name = re.sub(r"\s*\|\s*(ВКонтакте|VK).*$", "", m.group(1)).strip() if m else ""
                             label = f" — **{name}** (номер в ВК скрыт)" if name and name.lower() not in ["вконтакте", "vk"] else ""
-                            found.append(f"• [ВКонтакте](https://vk.com{u}){label}")
+                            found.append(f"• [ВКонтакте]({vk_url}){label}")
             except Exception:
                 pass
 
@@ -79,6 +80,7 @@ async def scan_web(username: str) -> list:
 
         await asyncio.gather(check_vk(), *(check_site(n, url, b) for n, url, b in SITES))
     return found
+
 msg_cache, cache_order = {}, deque(maxlen=1500)
 
 @client.on(events.NewMessage(incoming=True))
@@ -141,8 +143,9 @@ async def info_handler(event):
         full = await client(functions.users.GetFullUserRequest(target))
         u = full.users[0]
         fname = f"{u.first_name or ''} {u.last_name or ''}".strip() or "Без имени"
+        extra_nicks = getattr(u, "usernames", None) or []
         nicks = ([f"@{u.username}"] if u.username else []) + [
-            f"@{x.username}" for x in getattr(u, "usernames", []) if x.active and x.username != u.username
+            f"@{x.username}" for x in extra_nicks if getattr(x, "active", False) and x.username != u.username
         ]
         phone = f"`+{u.phone}` ([WhatsApp](https://wa.me{u.phone}))" if getattr(u, "phone", None) else "Скрыт"
         photos = await client.get_profile_photos(u.id, limit=0)
@@ -174,6 +177,7 @@ async def info_handler(event):
             await event.delete()
     except Exception as e:
         await event.edit(f"❌ Ошибка: `{e}`")
+
 @client.on(events.NewMessage(pattern=r"^\.mute(?:\s+(\d+))?$", outgoing=True))
 async def mute_handler(event):
     lim = int(event.pattern_match.group(1)) if event.pattern_match.group(1) else 0
@@ -280,3 +284,4 @@ async def main():
     await client.run_until_disconnected()
 
 asyncio.run(main())
+
